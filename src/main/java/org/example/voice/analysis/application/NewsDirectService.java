@@ -63,8 +63,10 @@ public class NewsDirectService {
         if (!"CONFIGURED".equals(policy.recordingUpload().name())) throw problem(503,"NEWS_DIRECT_UNAVAILABLE");
         if (policy.voiceProcessingConsentRequired() && (!accepted || revision == null ||
                 !revision.equals(policy.consentPolicyRevision()))) throw problem(409, "NEWS_CONSENT_REQUIRED");
-        if (session.getContent() == null || !"NEWS".equals(session.getContent().getContentType().name())
-                || session.getCourseStepId() != null || session.getSentenceIndex() == null
+        if (session.getContent() == null || session.getContent().getContentType() == null
+                || session.getSentenceIndex() == null
+                || session.getContent().getLearningFocus() == LearningFocus.INTONATION
+                || (session.getCourseStepId() != null && session.getCourseEducationRevisionId() == null)
                 || session.getLearningFocus() != LearningFocus.PRONUNCIATION
                 || !List.of("RECORDING","UPLOADING").contains(session.getStatus().name()))
             throw problem(409, "NEWS_SESSION_INELIGIBLE");

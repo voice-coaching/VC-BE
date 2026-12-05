@@ -19,13 +19,15 @@ public record AnalysisCapabilitiesResponseDto(
         boolean videoProcessingConsentRequired,
         String consentPolicyRevision,
         String videoProcessingConsentPolicyRevision,
-        boolean newsDirectRequests
+        boolean newsDirectRequests,
+        boolean sentenceDirectRequests
 ) {
     public static AnalysisCapabilitiesResponseDto from(AnalysisCapabilitiesData data) {
         return from(data, false);
     }
 
     public static AnalysisCapabilitiesResponseDto from(AnalysisCapabilitiesData data, boolean newsDirectEnabled) {
+        boolean sentenceDirect = newsDirectEnabled && "CONFIGURED".equals(data.recordingUpload().name());
         return new AnalysisCapabilitiesResponseDto(
                 data.recordingUpload().name(),
                 data.analysisRequests().name(),
@@ -41,7 +43,7 @@ public record AnalysisCapabilitiesResponseDto(
                 data.videoProcessingConsentRequired(),
                 data.consentPolicyRevision(),
                 data.videoProcessingConsentPolicyRevision(),
-                newsDirectEnabled && "CONFIGURED".equals(data.recordingUpload().name())
+                sentenceDirect, sentenceDirect
         );
     }
 }

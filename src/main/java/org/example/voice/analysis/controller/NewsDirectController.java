@@ -22,7 +22,7 @@ public class NewsDirectController {
             @PathVariable long sessionId, @RequestBody Reservation body) {
         if (user == null) throw new RunPodContractException(401, "UNAUTHORIZED");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
-                ApiResponse.success("뉴스 분석 접수 정보", service.reserve(user.id(), sessionId,
+                ApiResponse.success("문장 분석 접수 정보", service.reserve(user.id(), sessionId,
                         body.recordingId(), Boolean.TRUE.equals(body.accepted()), body.policyRevision())));
     }
 
@@ -31,6 +31,6 @@ public class NewsDirectController {
             @PathVariable long sessionId) {
         if (user == null) throw new RunPodContractException(401, "UNAUTHORIZED");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
-                ApiResponse.success("뉴스 분석 저장 상태", service.status(user.id(), sessionId)));
+                ApiResponse.success("문장 분석 저장 상태", service.status(user.id(), sessionId)));
     }
 }
