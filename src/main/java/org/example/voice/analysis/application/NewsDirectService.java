@@ -78,10 +78,13 @@ public class NewsDirectService {
         var receipt = media.find(recording).orElseThrow(() -> problem(409,"NEWS_RECORDING_UNAVAILABLE"));
         if (receipt.canonicalVideoSha256() != null) throw problem(422,"NEWS_AUDIO_REQUIRED");
         var attempt = UUID.randomUUID();
+        // All admission paths lock the session before checking the selected recording.
         var analysis = jdbc.query("""
                 INSERT INTO analysis_results(recording_id,status,created_at,active_request_event_id,analysis_profile)
-                VALUES (?,'PENDING',now(),?,'NEWS_DIRECT_V1') ON CONFLICT(recording_id) DO NOTHING RETURNING id
-                """,(r,i) -> r.getLong(1),recording,attempt.toString());
+                SELECT ?,'PENDING',now(),?,'NEWS_DIRECT_V1'
+                WHERE NOT EXISTS (SELECT 1 FROM analysis_results WHERE recording_id=?)
+                RETURNING id
+                """,(r,i) -> r.getLong(1),recording,attempt.toString(),recording);
         if (analysis.isEmpty()) throw problem(409, "NEWS_RECORDING_ALREADY_SUBMITTED");
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
