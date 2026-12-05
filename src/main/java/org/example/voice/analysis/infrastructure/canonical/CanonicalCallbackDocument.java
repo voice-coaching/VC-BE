@@ -92,6 +92,11 @@ public final class CanonicalCallbackDocument {
         return new CanonicalCallbackDocument(raw,node,contract.digest(new String(raw,StandardCharsets.UTF_8)));
     }
 
+    static CanonicalCallbackDocument fromCommittedBytes(byte[] raw, RunPodContract contract) {
+        var node = contract.parseCommittedResult(raw);
+        return new CanonicalCallbackDocument(raw,node,contract.digest(new String(raw,StandardCharsets.UTF_8)));
+    }
+
     public String schemaVersion(){return schemaVersion;}
     public String analysisProfile(){return analysisProfile;}
     public byte[] bytes() { return raw.clone(); }

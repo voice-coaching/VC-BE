@@ -24,7 +24,7 @@ public final class CanonicalPublicProjection {
     public Canonical project(CanonicalCallbackDocument document) {
         if (document.decision()==null) return null;
         try {
-            var root=contract.parse(document.bytes(),"result");
+            var root=contract.parseCommittedResult(document.bytes());
             var decision=document.decision();
             var selection=nullable(root.get("selection"),Selection.class);
             return new Canonical(document.representation(),new Decision(decision.status().name(),decision.reasonCode(),decision.stage()),

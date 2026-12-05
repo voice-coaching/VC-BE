@@ -67,6 +67,15 @@ public class RunPodContract {
     }
 
     public JsonNode parse(byte[] bytes, String kind) {
+        return parse(bytes, kind, false);
+    }
+
+    /** Accept the original v6 schema when reading records committed by an earlier worker. */
+    public JsonNode parseCommittedResult(byte[] bytes) {
+        return parse(bytes, "result", true);
+    }
+
+    private JsonNode parse(byte[] bytes, String kind, boolean committed) {
         if (bytes.length > (kind.equals("handoff") ? 2*RESULT_LIMIT : kind.equals("result") ? RESULT_LIMIT : CONTROL_LIMIT)) {
             throw new RunPodContractException(413, "PAYLOAD_TOO_LARGE");
         }
@@ -87,7 +96,12 @@ public class RunPodContract {
         } catch (IOException | IllegalArgumentException error) {
             throw new RunPodContractException(400, "INVALID_JSON");
         }
-        validate(node, kind);
+        if (committed && node != null && RESULT_V6.equals(node.path("schemaVersion").asText())
+                && schemas.computeIfAbsent("archivedResultV6", this::schema).validate(node).isEmpty()) {
+            utf16(node, definition("archivedResultV6"), root("archivedResultV6"));
+        } else {
+            validate(node, kind);
+        }
         return node;
     }
 
@@ -168,6 +182,7 @@ public class RunPodContract {
             case "handoff", "handoffMetadata", "archiveReconciliation" -> "runpod_canonical_handoff_v1.schema.json";
             case "handoffV2", "handoffMetadataV2" -> "runpod_canonical_handoff_v2.schema.json";
             case "canonicalResultV6" -> "runpod_result_v6.schema.json";
+            case "archivedResultV6" -> "runpod_result_v6_pre_j4168.schema.json";
             case "analysisRequestV4" -> "runpod_analysis_request_v4.schema.json";
             case "canonicalResultV5" -> "runpod_result_v5.schema.json";
             case "analysisRequestV3" -> "runpod_analysis_request_v3.schema.json";
@@ -187,7 +202,7 @@ public class RunPodContract {
 
     private static String definitionName(String kind) {
         return switch (kind) {
-            case RESULT_V4_KIND, "canonicalResultV5", "canonicalResultV6" -> "result";
+            case RESULT_V4_KIND, "canonicalResultV5", "canonicalResultV6", "archivedResultV6" -> "result";
             case "handoffV2" -> "handoff";
             case "handoffMetadataV2" -> "handoffMetadata";
             default -> kind;

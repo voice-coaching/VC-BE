@@ -28,7 +28,7 @@ public final class CanonicalCommittedResultReader {
                 WHERE analysis_id=? AND execution_id::text=? AND request_id::text=?
                 ORDER BY applied_at DESC
                 """,(row,index)->row.getBytes(1),result.getId(),result.getActiveExecutionId(),result.getActiveRequestEventId());
-        return bytes.stream().map(raw -> CanonicalCallbackDocument.parse(raw,contract))
+        return bytes.stream().map(raw -> CanonicalCallbackDocument.fromCommittedBytes(raw,contract))
                 .filter(doc -> CanonicalResultAttempt.visible(result,doc)).findFirst();
     }
 
