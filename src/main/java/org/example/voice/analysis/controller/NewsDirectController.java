@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/training-sessions/{sessionId}/news-direct")
 public class NewsDirectController {
     private final NewsDirectService service;
-    public record Reservation(long recordingId, boolean accepted, String policyRevision) {}
+    public record Reservation(long recordingId, Boolean accepted, String policyRevision) {}
 
     @PostMapping
     public ResponseEntity<ApiResponse<NewsDirectService.Grant>> reserve(@AuthenticationPrincipal LoginUser user,
@@ -23,7 +23,7 @@ public class NewsDirectController {
         if (user == null) throw new RunPodContractException(401, "UNAUTHORIZED");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
                 ApiResponse.success("뉴스 분석 접수 정보", service.reserve(user.id(), sessionId,
-                        body.recordingId(), body.accepted(), body.policyRevision())));
+                        body.recordingId(), Boolean.TRUE.equals(body.accepted()), body.policyRevision())));
     }
 
     @GetMapping
