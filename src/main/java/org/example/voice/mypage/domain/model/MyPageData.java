@@ -16,7 +16,11 @@ public final class MyPageData {
                           Integer totalLearningSeconds) {}
     public record Content(Long id, String title, String scriptText) {}
     public record Recording(Long id, Integer durationMs, String qualityStatus) {}
-    public record Analysis(Long id, String transcript, BigDecimal overallScore) {}
+    public record Analysis(Long id, String transcript, BigDecimal overallScore, boolean newsDirect) {
+        public Analysis(Long id, String transcript, BigDecimal overallScore) {
+            this(id, transcript, overallScore, false);
+        }
+    }
     public record Segment(Integer sequenceNo, String expectedText, String recognizedText, Integer startMs,
                           Integer endMs, String resultStatus) {}
     public record HistoryDetail(Session session, Content content, Recording recording, Analysis analysis,

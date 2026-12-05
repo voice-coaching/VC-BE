@@ -18,7 +18,7 @@ public interface TrainingSessionJpaRepository extends JpaRepository<TrainingSess
     @Query("select (count(s)>0) from TrainingSession s where s.id=:id and s.userId=:userId")
     boolean existsByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
-    default Optional<TrainingSession> findByIdAndUserId(Long id, Long userId) { return findById(id); }
+    Optional<TrainingSession> findByIdAndUserId(Long id, Long userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select ts from TrainingSession ts where ts.id = :sessionId")

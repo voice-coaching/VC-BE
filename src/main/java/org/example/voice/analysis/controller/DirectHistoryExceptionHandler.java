@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = DirectHistoryController.class)
+@RestControllerAdvice(assignableTypes = {DirectHistoryController.class, NewsDirectController.class})
 public class DirectHistoryExceptionHandler {
     @ExceptionHandler(RunPodContractException.class)
     public ResponseEntity<ApiResponse<Void>> protocol(RunPodContractException error) {

@@ -119,6 +119,10 @@ public class MyPagePersistenceAdapter implements MyPageReader, MyPageWriter {
                 .setMaxResults(1).getResultList();
         if (analyses.isEmpty()) return Optional.empty();
         Object[] analysis = analyses.getFirst();
+        boolean newsDirect = Boolean.TRUE.equals(entityManager.createNativeQuery("""
+                SELECT EXISTS(SELECT 1 FROM news_direct_attempts
+                              WHERE session_id=?1 AND analysis_id=?2 AND state='COMPLETED')
+                """).setParameter(1, sessionId).setParameter(2, analysis[3]).getSingleResult());
         List<MyPageData.Segment> segments = entityManager.createQuery("""
                 select s.sequenceNo, s.expectedText, s.recognizedText, s.startMs, s.endMs, s.resultStatus
                 from AnalysisSegment s where s.analysisResult.id=:id order by s.sequenceNo, s.id
@@ -130,7 +134,7 @@ public class MyPagePersistenceAdapter implements MyPageReader, MyPageWriter {
                         (OffsetDateTime) session[3], (Integer) session[4]),
                 new MyPageData.Content((Long) session[5], ((PracticeContent) session[6]).getTitle(), ((org.example.voice.training.domain.entity.TrainingSession) session[7]).analysisScriptText()),
                 new MyPageData.Recording((Long) analysis[0], (Integer) analysis[1], analysis[2].toString()),
-                new MyPageData.Analysis((Long) analysis[3], (String) analysis[4], round((BigDecimal) analysis[5])), segments));
+                new MyPageData.Analysis((Long) analysis[3], (String) analysis[4], round((BigDecimal) analysis[5]), newsDirect), segments));
     }
 
     @Override

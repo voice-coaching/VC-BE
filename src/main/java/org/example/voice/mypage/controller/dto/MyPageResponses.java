@@ -25,7 +25,7 @@ public final class MyPageResponses {
                           Integer totalLearningSeconds) {}
     public record Content(Long id, String title, String scriptText) {}
     public record Recording(Long id, Integer durationMs, String qualityStatus) {}
-    public record Analysis(Long id, String transcript, BigDecimal overallScore) {}
+    public record Analysis(Long id, String transcript, BigDecimal overallScore, boolean newsDirect) {}
     public record Segment(Integer sequenceNo, String expectedText, String recognizedText, Integer startMs,
                           Integer endMs, String resultStatus) {}
     public record HistoryDetail(Session session, Content content, Recording recording, Analysis analysis,
@@ -35,7 +35,8 @@ public final class MyPageResponses {
                     data.session().completedAt(), data.session().totalLearningSeconds()),
                     new Content(data.content().id(), data.content().title(), data.content().scriptText()),
                     new Recording(data.recording().id(), data.recording().durationMs(), data.recording().qualityStatus()),
-                    new Analysis(data.analysis().id(), data.analysis().transcript(), data.analysis().overallScore()),
+                    new Analysis(data.analysis().id(), data.analysis().transcript(), data.analysis().overallScore(),
+                            data.analysis().newsDirect()),
                     data.segments().stream().map(it -> new Segment(it.sequenceNo(), it.expectedText(), it.recognizedText(),
                             it.startMs(), it.endMs(), it.resultStatus())).toList());
         }

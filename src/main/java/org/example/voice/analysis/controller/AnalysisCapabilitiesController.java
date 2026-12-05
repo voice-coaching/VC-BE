@@ -14,13 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/analysis-capabilities")
 public class AnalysisCapabilitiesController {
     private final AnalysisCapabilitiesService service;
+    @org.springframework.beans.factory.annotation.Value("${analysis.news-direct.enabled:false}")
+    private boolean newsDirectEnabled;
 
     @Operation(summary = "녹음·분석 지원 조건 조회", description = "인증된 사용자가 업로드 형식·한도·동의 정책과 연결 설정 여부를 조회합니다. 실시간 인프라 상태 확인은 수행하지 않습니다.")
     @GetMapping
     public ApiResponse<AnalysisCapabilitiesResponseDto> getCapabilities() {
         return ApiResponse.success(
                 "녹음 및 분석 지원 조건을 조회했습니다.",
-                AnalysisCapabilitiesResponseDto.from(service.getCapabilities())
+                AnalysisCapabilitiesResponseDto.from(service.getCapabilities(), newsDirectEnabled)
         );
     }
 }
